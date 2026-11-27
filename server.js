@@ -48,8 +48,23 @@ const wss = new WebSocketServer({
   path: "/ws",
 });
 
+function generateDisplayName() {
+  const number = Math.floor(Math.random() * 9000) + 1000;
+
+  return `Detective-${number}`;
+}
+
 wss.on("connection", (socket) => {
-  console.log("Client connected");
+  const displayName = generateDisplayName();
+
+  console.log(`${displayName} connected`);
+
+  const message = {
+    type: "welcome",
+    displayName: displayName,
+  };
+
+  socket.send(JSON.stringify(message));
 
   socket.on("message", (message) => {
     console.log(message.toString());
@@ -58,6 +73,6 @@ wss.on("connection", (socket) => {
   });
 
   socket.on("close", () => {
-    console.log("Client disconnected");
+    console.log(`${displayName} disconnected`);
   });
 });
