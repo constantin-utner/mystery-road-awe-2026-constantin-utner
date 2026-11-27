@@ -3,6 +3,7 @@ import { loadNotesFromStorage } from "../../storage";
 import { BookmarkedEvidenceSection } from "./components/BookmarkedEvidenceSection";
 import { PersonalNotesSection } from "./components/PersonalNotesSection";
 import { HypothesisDraftForm } from "./components/HypothesisDraftForm";
+import WebSocketDemo from "./components/WebSocketDemo";
 import { useBookmarks } from "../../context/BookmarkContext";
 
 type WorkspacePageProps = {
@@ -21,6 +22,7 @@ export function WorkspacePage({ evidence, people }: WorkspacePageProps) {
   return (
     <section>
       <h2>Investigator Workspace</h2>
+      <WebSocketDemo />
       <div className="workspace-grid">
         <BookmarkedEvidenceSection evidence={bookmarkedEvidence} />
 
