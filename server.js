@@ -1,4 +1,5 @@
 import express from "express";
+import { WebSocketServer } from "ws";
 
 const app = express();
 const port = 3001;
@@ -38,6 +39,25 @@ app.get("/api/timeline", simulateApiConditions, (_req, res) => {
   res.sendFile(`${dataDirectory}/timeline.json`);
 });
 
-app.listen(port, "127.0.0.1", () => {
+const server = app.listen(port, "127.0.0.1", () => {
   console.log(`API läuft auf http://127.0.0.1:${port}`);
+});
+
+const wss = new WebSocketServer({
+  server,
+  path: "/ws",
+});
+
+wss.on("connection", (socket) => {
+  console.log("Client connected");
+
+  socket.on("message", (message) => {
+    console.log(message.toString());
+
+    socket.send("Hello Client");
+  });
+
+  socket.on("close", () => {
+    console.log("Client disconnected");
+  });
 });
