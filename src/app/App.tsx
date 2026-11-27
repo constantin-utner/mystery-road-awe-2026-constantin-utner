@@ -60,10 +60,11 @@ export function App() {
 
   return (
     <>
-      <AppHeader />
-      <p>Connection status: {status}</p>
-      <p>Display name: {displayName}</p>
-      <p>Online: {participants.join(", ")}</p>
+      <AppHeader
+        participants={participants}
+        displayName={displayName}
+        status={status}
+      />
       <main className="app-main">
         <BookmarkProvider>
           <CurrentPage onNavigate={navigateTo} />
