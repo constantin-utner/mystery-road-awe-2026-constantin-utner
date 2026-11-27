@@ -1,5 +1,5 @@
 import express from "express";
-import { WebSocketServer } from "ws";
+import { WebSocket, WebSocketServer } from "ws";
 
 const app = express();
 const port = 3001;
@@ -56,6 +56,19 @@ function generateDisplayName() {
 
 const connectedClients = new Map();
 
+function broadcastPresence() {
+  const message = {
+    type: "presence",
+    participants: [...connectedClients.values()],
+  };
+
+  for (const socket of connectedClients.keys()) {
+    if (socket.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify(message));
+    }
+  }
+}
+
 wss.on("connection", (socket) => {
   const displayName = generateDisplayName();
 
@@ -71,6 +84,8 @@ wss.on("connection", (socket) => {
 
   socket.send(JSON.stringify(message));
 
+  broadcastPresence();
+
   socket.on("message", (message) => {
     console.log(message.toString());
 
@@ -81,6 +96,7 @@ wss.on("connection", (socket) => {
     connectedClients.delete(socket);
 
     console.log(`${displayName} disconnected`);
-    console.log("Online:", [...connectedClients.values()]);
+
+    broadcastPresence();
   });
 });
