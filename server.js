@@ -54,10 +54,15 @@ function generateDisplayName() {
   return `Detective-${number}`;
 }
 
+const connectedClients = new Map();
+
 wss.on("connection", (socket) => {
   const displayName = generateDisplayName();
 
+  connectedClients.set(socket, displayName);
+
   console.log(`${displayName} connected`);
+  console.log("Online:", [...connectedClients.values()]);
 
   const message = {
     type: "welcome",
@@ -73,6 +78,9 @@ wss.on("connection", (socket) => {
   });
 
   socket.on("close", () => {
+    connectedClients.delete(socket);
+
     console.log(`${displayName} disconnected`);
+    console.log("Online:", [...connectedClients.values()]);
   });
 });
