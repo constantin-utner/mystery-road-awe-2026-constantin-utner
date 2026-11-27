@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 export default function WebSocketDemo() {
-  const [message, setMessage] = useState("");
+  const [displayName, setDisplayName] = useState("");
   const [status, setStatus] = useState("Connecting");
 
   useEffect(() => {
@@ -9,16 +9,15 @@ export default function WebSocketDemo() {
 
     socket.addEventListener("open", () => {
       console.log("WebSocket open");
-
       setStatus("Connected");
-      socket.send("Hello Server");
     });
 
     socket.addEventListener("message", (event) => {
-      console.log("WebSocket message:", event.data);
+      const message = JSON.parse(event.data);
 
-      setMessage(event.data);
-      socket.close();
+      if (message.type === "welcome") {
+        setDisplayName(message.displayName);
+      }
     });
 
     socket.addEventListener("close", (event) => {
@@ -44,7 +43,7 @@ export default function WebSocketDemo() {
     <section>
       <h2>WebSocket Demo</h2>
       <p>Connection status: {status}</p>
-      <p>Received message: {message}</p>
+      <p>Display name: {displayName}</p>
     </section>
   );
 }
