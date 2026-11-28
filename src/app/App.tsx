@@ -15,6 +15,7 @@ export function App() {
   const [displayName, setDisplayName] = useState("");
   const [status, setStatus] = useState("Connecting");
   const [participants, setParticipants] = useState<string[]>([]);
+  const [bookmarkIds, setBookmarkIds] = useState<string[]>([]);
   const socketRef = useRef<WebSocket | null>(null);
 
   useEffect(() => {
@@ -36,6 +37,22 @@ export function App() {
 
       if (message.type === "presence") {
         setParticipants(message.participants);
+      }
+
+      if (message.type === "bookmark.changed") {
+        setBookmarkIds((previousIds) => {
+          if (message.bookmarked) {
+            if (previousIds.includes(message.evidenceId)) {
+              return previousIds;
+            }
+
+            return [...previousIds, message.evidenceId];
+          }
+
+          return previousIds.filter(
+            (id) => id !== message.evidenceId,
+          );
+        });
       }
     });
 
@@ -82,7 +99,10 @@ export function App() {
         status={status}
       />
       <main className="app-main">
-        <BookmarkProvider>
+        <BookmarkProvider
+          bookmarkIds={bookmarkIds}
+          sendMessage={sendMessage}
+        >
           <CurrentPage onNavigate={navigateTo} />
         </BookmarkProvider>
       </main>

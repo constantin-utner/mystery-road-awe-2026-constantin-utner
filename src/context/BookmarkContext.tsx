@@ -1,6 +1,6 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext } from "react";
 import type { ReactNode } from "react";
-import { loadBookmarksFromStorage, saveBookmarksToStorage } from "../storage";
+import type { ClientMessage } from "../../shared/messages";
 
 // Defines which values and functions the Context makes available to child components.
 type BookmarkContextValue = {
@@ -16,25 +16,27 @@ export const BookmarkContext = createContext<BookmarkContextValue | undefined>(
 
 type BookmarkProviderProps = {
   children: ReactNode;
+  bookmarkIds: string[];
+  sendMessage: (message: ClientMessage) => void;
 };
 
-// Provider component that manages the bookmark state and provides it to child components.
-export function BookmarkProvider({ children }: BookmarkProviderProps) {
-  const [bookmarkIds, setBookmarkIds] = useState<string[]>(
-    loadBookmarksFromStorage,
-  );
-
+export function BookmarkProvider({
+  children,
+  bookmarkIds,
+  sendMessage,
+}: BookmarkProviderProps) {
   function toggleBookmark(evidenceId: string) {
-    const nextBookmarkIds = bookmarkIds.includes(evidenceId)
-      ? bookmarkIds.filter((id) => id !== evidenceId)
-      : [...bookmarkIds, evidenceId];
-
-    setBookmarkIds(nextBookmarkIds);
-    saveBookmarksToStorage(nextBookmarkIds);
+    sendMessage({
+      type: "bookmark.set",
+      evidenceId,
+      bookmarked: !bookmarkIds.includes(evidenceId),
+    });
   }
 
   return (
-    <BookmarkContext.Provider value={{ bookmarkIds, toggleBookmark }}>
+    <BookmarkContext.Provider
+      value={{ bookmarkIds, toggleBookmark }}
+    >
       {children}
     </BookmarkContext.Provider>
   );
