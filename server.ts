@@ -69,6 +69,22 @@ const DEFAULT_SESSION_ID = "workspace";
 
 const connectedClients = new Map<WebSocket, Participant>();
 
+function getSessionParticipants(sessionId: string) {
+  return [...connectedClients.entries()].filter(
+    ([, participant]) => participant.sessionId === sessionId,
+  );
+}
+
+function broadcastToSession(sessionId: string, message: ServerMessage) {
+  const participants = getSessionParticipants(sessionId);
+
+  for (const [socket] of participants) {
+    if (socket.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify(message));
+    }
+  }
+}
+
 function broadcastPresence() {
   const message: ServerMessage = {
     type: "presence",
