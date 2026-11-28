@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
+import type { ServerMessage } from "../../shared/messages";
 import type { PageName } from "./pageTypes";
 import { AppHeader } from "../components/layout/AppHeader";
 import { AppFooter } from "../components/layout/AppFooter";
@@ -21,7 +22,7 @@ export function App() {
     });
 
     socket.addEventListener("message", (event) => {
-      const message = JSON.parse(event.data);
+      const message = JSON.parse(event.data) as ServerMessage;
 
       if (message.type === "welcome") {
         setDisplayName(message.displayName);

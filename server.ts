@@ -1,6 +1,7 @@
 import express from "express";
 import type { Request, Response, NextFunction } from "express";
 import { WebSocket, WebSocketServer } from "ws";
+import type { ServerMessage } from "./shared/messages";
 
 const app = express();
 const port = 3001;
@@ -62,7 +63,7 @@ function generateDisplayName() {
 const connectedClients = new Map<WebSocket, string>();
 
 function broadcastPresence() {
-  const message = {
+  const message: ServerMessage = {
     type: "presence",
     participants: [...connectedClients.values()],
   };
@@ -82,7 +83,7 @@ wss.on("connection", (socket) => {
   console.log(`${displayName} connected`);
   console.log("Online:", [...connectedClients.values()]);
 
-  const message = {
+  const message: ServerMessage = {
     type: "welcome",
     displayName: displayName,
   };
@@ -93,8 +94,6 @@ wss.on("connection", (socket) => {
 
   socket.on("message", (message) => {
     console.log(message.toString());
-
-    socket.send("Hello Client");
   });
 
   socket.on("close", () => {
