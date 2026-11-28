@@ -8,4 +8,21 @@ export type PresenceMessage = {
   participants: string[];
 };
 
-export type ServerMessage = WelcomeMessage | PresenceMessage;
+export type BookmarkSetMessage = {
+  type: "bookmark.set";
+  evidenceId: string;
+  bookmarked: boolean;
+};
+
+export type BookmarkChangedMessage = {
+  type: "bookmark.changed";
+  evidenceId: string;
+  bookmarked: boolean;
+};
+
+export type ClientMessage = BookmarkSetMessage;
+
+export type ServerMessage =
+  | WelcomeMessage
+  | PresenceMessage
+  | BookmarkChangedMessage;
