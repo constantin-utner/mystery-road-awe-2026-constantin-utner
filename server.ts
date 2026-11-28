@@ -175,6 +175,13 @@ wss.on("connection", (socket) => {
 
   socket.send(JSON.stringify(message));
 
+  const snapshotMessage: ServerMessage = {
+    type: "workspace.snapshot",
+    snapshot: workspace,
+  };
+
+  socket.send(JSON.stringify(snapshotMessage));
+
   broadcastPresence(sessionId);
 
   socket.on("message", (rawMessage) => {

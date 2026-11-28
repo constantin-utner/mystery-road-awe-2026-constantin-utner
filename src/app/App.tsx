@@ -39,6 +39,10 @@ export function App() {
         setParticipants(message.participants);
       }
 
+      if (message.type === "workspace.snapshot") {
+        setBookmarkIds(message.snapshot.bookmarks.evidenceIds);
+      }
+
       if (message.type === "bookmark.changed") {
         setBookmarkIds((previousIds) => {
           if (message.bookmarked) {
