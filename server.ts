@@ -2,6 +2,7 @@ import express from "express";
 import type { Request, Response, NextFunction } from "express";
 import { WebSocket, WebSocketServer } from "ws";
 import type { ServerMessage } from "./shared/messages";
+import type { WorkspaceSnapshot, VersionedNote } from "./shared/domain";
 
 const app = express();
 const port = 3001;
@@ -66,6 +67,26 @@ type Participant = {
 };
 
 const DEFAULT_SESSION_ID = "workspace";
+
+const workspace: WorkspaceSnapshot = {
+  bookmarks: {
+    evidenceIds: [],
+    version: 0,
+  },
+  notes: {},
+  hypothesis: null,
+};
+
+function getNoteDocument(evidenceId: string): VersionedNote {
+  if (!workspace.notes[evidenceId]) {
+    workspace.notes[evidenceId] = {
+      text: "",
+      version: 0,
+    };
+  }
+
+  return workspace.notes[evidenceId];
+}
 
 const connectedClients = new Map<WebSocket, Participant>();
 
