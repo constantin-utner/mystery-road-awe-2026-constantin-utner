@@ -100,6 +100,31 @@ function updateNoteDocument(
   return note;
 }
 
+function updateBookmarkDocument(
+  evidenceId: string,
+  bookmarked: boolean,
+) {
+  const bookmarks = workspace.bookmarks;
+
+  const alreadyBookmarked =
+    bookmarks.evidenceIds.includes(evidenceId);
+
+  if (bookmarked && !alreadyBookmarked) {
+    bookmarks.evidenceIds.push(evidenceId);
+    bookmarks.version += 1;
+  }
+
+  if (!bookmarked && alreadyBookmarked) {
+    bookmarks.evidenceIds = bookmarks.evidenceIds.filter(
+      (id) => id !== evidenceId,
+    );
+
+    bookmarks.version += 1;
+  }
+
+  return bookmarks;
+}
+
 const connectedClients = new Map<WebSocket, Participant>();
 
 function getSessionParticipants(sessionId: string) {
