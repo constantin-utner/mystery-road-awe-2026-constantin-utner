@@ -1,11 +1,16 @@
 import express from "express";
+import type { Request, Response, NextFunction } from "express";
 import { WebSocket, WebSocketServer } from "ws";
 
 const app = express();
 const port = 3001;
 const dataDirectory = `${import.meta.dirname}/public/data`;
 
-async function simulateApiConditions(req, res, next) {
+async function simulateApiConditions(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   const delay = Number(req.query.delay ?? 0);
 
   if (delay > 0 && delay <= 5000) {
@@ -54,7 +59,7 @@ function generateDisplayName() {
   return `Detective-${number}`;
 }
 
-const connectedClients = new Map();
+const connectedClients = new Map<WebSocket, string>();
 
 function broadcastPresence() {
   const message = {
