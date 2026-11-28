@@ -7,3 +7,19 @@ export type HypothesisDraft = {
   alternative: string;
   savedAt?: string;
 };
+
+export type VersionedNote = {
+  text: string;
+  version: number;
+};
+
+export type VersionedHypothesis = {
+  draft: HypothesisDraft;
+  version: number;
+};
+
+export type WorkspaceSnapshot = {
+  bookmarks: string[];
+  notes: Record<string, VersionedNote>;
+  hypothesis: VersionedHypothesis | null;
+};

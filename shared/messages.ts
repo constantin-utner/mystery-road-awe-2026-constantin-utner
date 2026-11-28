@@ -1,4 +1,4 @@
-import type { HypothesisDraft } from "./domain";
+import type { HypothesisDraft, WorkspaceSnapshot } from "./domain";
 
 export type WelcomeMessage = {
   type: "welcome";
@@ -72,6 +72,29 @@ export type HypothesisChangedMessage = {
   version: number;
 };
 
+export type WorkspaceSnapshotMessage = {
+  type: "workspace.snapshot";
+  snapshot: WorkspaceSnapshot;
+};
+
+export type NoteConflictMessage = {
+  type: "note.conflict";
+  evidenceId: string;
+  baseVersion: number;
+  currentVersion: number;
+};
+
+export type HypothesisConflictMessage = {
+  type: "hypothesis.conflict";
+  baseVersion: number;
+  currentVersion: number;
+};
+
+export type ErrorMessage = {
+  type: "protocol.error";
+  message: string;
+};
+
 export type ClientMessage =
   | BookmarkSetMessage
   | NoteEditingMessage
@@ -86,4 +109,8 @@ export type ServerMessage =
   | NoteEditingChangedMessage
   | NoteChangedMessage
   | HypothesisEditingChangedMessage
-  | HypothesisChangedMessage;
+  | HypothesisChangedMessage
+  | WorkspaceSnapshotMessage
+  | NoteConflictMessage
+  | HypothesisConflictMessage
+  | ErrorMessage;
