@@ -60,12 +60,21 @@ function generateDisplayName() {
   return `Detective-${number}`;
 }
 
-const connectedClients = new Map<WebSocket, string>();
+type Participant = {
+  displayName: string;
+  sessionId: string;
+};
+
+const DEFAULT_SESSION_ID = "workspace";
+
+const connectedClients = new Map<WebSocket, Participant>();
 
 function broadcastPresence() {
   const message: ServerMessage = {
     type: "presence",
-    participants: [...connectedClients.values()],
+    participants: [...connectedClients.values()].map(
+      (participant) => participant.displayName,
+    ),
   };
 
   for (const socket of connectedClients.keys()) {
@@ -78,7 +87,10 @@ function broadcastPresence() {
 wss.on("connection", (socket) => {
   const displayName = generateDisplayName();
 
-  connectedClients.set(socket, displayName);
+  connectedClients.set(socket, {
+    displayName,
+    sessionId: DEFAULT_SESSION_ID,
+  });
 
   console.log(`${displayName} connected`);
   console.log("Online:", [...connectedClients.values()]);
