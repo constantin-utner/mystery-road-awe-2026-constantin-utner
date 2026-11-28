@@ -88,6 +88,18 @@ function getNoteDocument(evidenceId: string): VersionedNote {
   return workspace.notes[evidenceId];
 }
 
+function updateNoteDocument(
+  evidenceId: string,
+  text: string
+): VersionedNote {
+  const note = getNoteDocument(evidenceId);
+
+  note.text = text;
+  note.version += 1;
+
+  return note;
+}
+
 const connectedClients = new Map<WebSocket, Participant>();
 
 function getSessionParticipants(sessionId: string) {
