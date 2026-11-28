@@ -1,16 +1,10 @@
+import type { HypothesisDraft } from "../shared/domain";
+
+export type { HypothesisDraft } from "../shared/domain";
+
 export type EvidenceReview = {
   status: string;
   relevance: string;
-};
-
-export type HypothesisDraft = {
-  suspectId: string;
-  nature: string;
-  evidenceIds: string[];
-  confidence: string;
-  explanation: string;
-  alternative: string;
-  savedAt?: string;
 };
 
 export function loadBookmarksFromStorage(): string[] {

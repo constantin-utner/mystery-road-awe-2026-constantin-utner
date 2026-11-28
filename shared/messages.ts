@@ -1,3 +1,5 @@
+import type { HypothesisDraft } from "./domain";
+
 export type WelcomeMessage = {
   type: "welcome";
   displayName: string;
@@ -47,14 +49,41 @@ export type NoteChangedMessage = {
   version: number;
 };
 
+export type HypothesisEditingMessage = {
+  type: "hypothesis.editing";
+  editing: boolean;
+};
+
+export type HypothesisSaveMessage = {
+  type: "hypothesis.save";
+  draft: HypothesisDraft;
+  baseVersion: number;
+};
+
+export type HypothesisEditingChangedMessage = {
+  type: "hypothesis.editing.changed";
+  displayName: string;
+  editing: boolean;
+};
+
+export type HypothesisChangedMessage = {
+  type: "hypothesis.changed";
+  draft: HypothesisDraft;
+  version: number;
+};
+
 export type ClientMessage =
   | BookmarkSetMessage
   | NoteEditingMessage
-  | NoteSaveMessage;
+  | NoteSaveMessage
+  | HypothesisEditingMessage
+  | HypothesisSaveMessage;
 
 export type ServerMessage =
   | WelcomeMessage
   | PresenceMessage
   | BookmarkChangedMessage
   | NoteEditingChangedMessage
-  | NoteChangedMessage;
+  | NoteChangedMessage
+  | HypothesisEditingChangedMessage
+  | HypothesisChangedMessage;
