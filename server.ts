@@ -85,27 +85,26 @@ function broadcastToSession(sessionId: string, message: ServerMessage) {
   }
 }
 
-function broadcastPresence() {
+function broadcastPresence(sessionId: string) {
+  const participants = getSessionParticipants(sessionId);
+
   const message: ServerMessage = {
     type: "presence",
-    participants: [...connectedClients.values()].map(
-      (participant) => participant.displayName,
+    participants: participants.map(
+      ([, participant]) => participant.displayName,
     ),
   };
 
-  for (const socket of connectedClients.keys()) {
-    if (socket.readyState === WebSocket.OPEN) {
-      socket.send(JSON.stringify(message));
-    }
-  }
+  broadcastToSession(sessionId, message);
 }
 
 wss.on("connection", (socket) => {
   const displayName = generateDisplayName();
+  const sessionId = DEFAULT_SESSION_ID;
 
   connectedClients.set(socket, {
     displayName,
-    sessionId: DEFAULT_SESSION_ID,
+    sessionId,
   });
 
   console.log(`${displayName} connected`);
@@ -118,7 +117,7 @@ wss.on("connection", (socket) => {
 
   socket.send(JSON.stringify(message));
 
-  broadcastPresence();
+  broadcastPresence(sessionId);
 
   socket.on("message", (message) => {
     console.log(message.toString());
@@ -129,6 +128,6 @@ wss.on("connection", (socket) => {
 
     console.log(`${displayName} disconnected`);
 
-    broadcastPresence();
+    broadcastPresence(sessionId);
   });
 });
