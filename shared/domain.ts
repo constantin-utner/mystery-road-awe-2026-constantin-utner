@@ -18,8 +18,13 @@ export type VersionedHypothesis = {
   version: number;
 };
 
+export type VersionedBookmarks = {
+  evidenceIds: string[];
+  version: number;
+};
+
 export type WorkspaceSnapshot = {
-  bookmarks: string[];
+  bookmarks: VersionedBookmarks;
   notes: Record<string, VersionedNote>;
   hypothesis: VersionedHypothesis | null;
 };
