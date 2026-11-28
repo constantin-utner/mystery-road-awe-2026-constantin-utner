@@ -1,6 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router";
-import type { ServerMessage } from "../../shared/messages";
+import type {
+  ClientMessage,
+  ServerMessage,
+} from "../../shared/messages";
 import type { PageName } from "./pageTypes";
 import { AppHeader } from "../components/layout/AppHeader";
 import { AppFooter } from "../components/layout/AppFooter";
@@ -12,9 +15,12 @@ export function App() {
   const [displayName, setDisplayName] = useState("");
   const [status, setStatus] = useState("Connecting");
   const [participants, setParticipants] = useState<string[]>([]);
+  const socketRef = useRef<WebSocket | null>(null);
 
   useEffect(() => {
     const socket = new WebSocket("ws://127.0.0.1:3001/ws");
+
+    socketRef.current = socket;
 
     socket.addEventListener("open", () => {
       console.log("WebSocket open");
@@ -51,8 +57,17 @@ export function App() {
 
     return () => {
       socket.close();
+      socketRef.current = null;
     };
   }, []);
+
+  function sendMessage(message: ClientMessage) {
+    const socket = socketRef.current;
+
+    if (socket && socket.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify(message));
+    }
+  }
 
   function navigateTo(page: PageName) {
     const path = page === "people" ? "/team" : `/${page}`;
