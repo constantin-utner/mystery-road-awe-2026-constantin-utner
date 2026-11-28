@@ -1,7 +1,7 @@
 import express from "express";
 import type { Request, Response, NextFunction } from "express";
 import { WebSocket, WebSocketServer } from "ws";
-import type { ServerMessage } from "./shared/messages";
+import type { ClientMessage, ServerMessage } from "./shared/messages";
 import type { WorkspaceSnapshot, VersionedNote } from "./shared/domain";
 
 const app = express();
@@ -177,8 +177,23 @@ wss.on("connection", (socket) => {
 
   broadcastPresence(sessionId);
 
-  socket.on("message", (message) => {
-    console.log(message.toString());
+  socket.on("message", (rawMessage) => {
+    const message = JSON.parse(
+      rawMessage.toString(),
+    ) as ClientMessage;
+
+    if (message.type === "bookmark.set") {
+      updateBookmarkDocument(
+        message.evidenceId,
+        message.bookmarked,
+      );
+
+      broadcastToSession(sessionId, {
+        type: "bookmark.changed",
+        evidenceId: message.evidenceId,
+        bookmarked: message.bookmarked,
+      });
+    }
   });
 
   socket.on("close", () => {
